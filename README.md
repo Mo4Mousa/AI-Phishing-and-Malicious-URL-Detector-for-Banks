@@ -6,7 +6,6 @@
 
 ## Team Members
 - **Mohamed Mousa** (ID: `230103970`) — Data Pipeline, Feature Engineering & Baseline Modeling
-- *(أضف أسماء باقي أعضاء التيم الـ 3-4 وأرقامهم الجامعية وأدوارهم هنا)*
 
 ## Dataset & License
 - **Source:** PhiUSIIL Phishing URL Dataset (UCI Machine Learning Repository, ID: 967)
