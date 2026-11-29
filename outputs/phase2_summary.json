@@ -1,0 +1,9 @@
+{
+  "optimal_threshold": 0.05,
+  "clean_recall": 0.998,
+  "evasion_recall_before": 1.0,
+  "evasion_recall_after": 1.0,
+  "hardened_clean_f1": 0.9821,
+  "sample_fn_url": "https://what.promerc.repl.co",
+  "sample_fp_url": "https://www.estrategiaconcursos.com.br"
+}

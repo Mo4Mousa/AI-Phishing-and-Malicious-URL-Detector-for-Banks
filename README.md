@@ -1,47 +1,32 @@
-# AI Phishing and Malicious URL Detector for Banks (CET433)
+# BankShield AI — Phishing & Malicious URL Detector for Banks (CET433)
 
 **Institution:** Elsewedy University of Technology (SUTech) — Network and Cybersecurity Technology Program  
 **Course:** CET433 – Selected Topics in Cyber (Fall 2026)  
 **Instructors:** Dr. Mariam Labib, Eng. Maryam Adel  
+**Author:** Mohamed Mousa (`230103970`) — Solo Submission  
 
-## Team Members
-- **Mohamed Mousa** (ID: `230103970`) — Data Pipeline, Feature Engineering & Baseline Modeling
-- *(أضف أسماء باقي أعضاء التيم الـ 3-4 وأرقامهم الجامعية وأدوارهم هنا)*
+## Project Overview
+**BankShield AI** is a leak-free, real-time machine learning gateway built for retail bank fraud prevention and Security Operations Centers (SOC). Extracting **27 lexical, brand-spoofing, and Shannon entropy features** purely from raw URLs, the system evaluates unseen links in `< 50 ms` (including full SHAP explanation) before customer clicks.
 
-## Dataset & License
-- **Source:** PhiUSIIL Phishing URL Dataset (UCI Machine Learning Repository, ID: 967)
-- **License:** Creative Commons Attribution 4.0 International (CC BY 4.0)
-- **Usage:** Only raw URL strings and ground-truth labels are extracted; all lexical and entropy features are engineered from scratch inside a leak-free `scikit-learn` Pipeline.
+## Phase 2 Benchmark Results (5-Fold Stratified CV & 47,074 Unseen Test URLs)
+| Model Family | 5-Fold CV F1 | Test Precision | Test Recall | Test F1 | ROC-AUC | PR-AUC | Batch Latency (ms / 1k URLs) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Logistic Regression (Baseline) | `0.9860 ± 0.0008` | `0.9896` | `0.9840` | `0.9868` | `0.9964` | `0.9971` | `0.10` |
+| Random Forest (Tuned) | `0.9923 ± 0.0003` | `0.9946` | `0.9909` | `0.9927` | `0.9982` | `0.9985` | `1.14` |
+| **HistGradientBoosting (Selected)** | **`0.9946 ± 0.0003`** | **`0.9982`** | **`0.9916`** | **`0.9949`** | **`0.9982`** | **`0.9986`** | **`1.63`** |
+| MLP Neural Network | `0.9946 ± 0.0003` | `0.9991` | `0.9908` | `0.9950` | `0.9984` | `0.9987` | `0.17` |
 
-## How to Run Phase 1
+## Key Phase 2 Achievements
+- **Banking Cost-Optimal Threshold (`0.05`):** Calibrated on a `$500` missed-phishing cost vs. `$5` Tier-1 SOC triage cost, cutting missed attacks from `169` to `96` and saving **`$34,180`** (`$84,680` $\rightarrow$ `$50,500`).
+- **SHAP Explainability (Global & Local):** Full global attribution plus specific False Negative and False Positive audits, translated into human-readable SOC analyst explanations in the live gateway.
+- **Adversarial Evasion & Shortcut-Bias Hardening:** Calibrated sigmoid probabilities paired with balanced augmentation eliminated subpath false positives (reducing `cibeg.com/en/personal` risk from `99.99%` to `21.91%`) while maintaining **`100.00%` recall** against HTTPS/subdomain-padded evasion URLs.
+- **Live Flask Gateway & REST API:** Interactive web dashboard (`app/app.py`) with single-URL deep inspection, URL anatomy breakdown, batch scanner, and `/api/v1/score` JSON endpoint.
+
+## How to Run Locally
 ```bash
 python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
-python src/phase1_baseline.py
+python src/phase2_pipeline.py
+python app/app.py
 
-
-ودلوقتي أنشئ ملف الـ **One-Page Proposal** المطلوب في Phase 1[span_5](start_span)[span_5](end_span):
-
-```bash
-cat << 'EOF' > proposal/Phase1_Proposal.md
-# Phase 1 Proposal: AI Phishing & Malicious URL Detector for Banks
-
-**Course:** CET433 – Selected Topics in Cyber | **University:** Elsewedy University of Technology (SUTech)  
-**Supervisors:** Dr. Mariam Labib, Eng. Maryam Adel  
-**Student:** Mohamed Mousa (ID: 230103970) + Team Members
-
-## 1. Problem Statement & Market Case
-- **Target Customer:** Retail Bank Fraud Prevention & Security Operations Center (SOC) Team[span_6](start_span)[span_6](end_span).
-- **Cost of the Threat:** Phishing URLs bypass traditional signature blocklists because attackers generate fresh domains daily[span_7](start_span)[span_7](end_span). Each successful credential-harvesting attack costs a retail bank an average of **$500** in direct fraud reimbursement, account recovery, and Tier-1 SOC/call-center triage overhead.
-- **Why AI Helps:** Machine learning evaluates structural, lexical, and entropy patterns of an unseen URL in milliseconds before a customer clicks or submits credentials, stopping zero-day phishing links without waiting for blocklist updates[span_8](start_span)[span_8](end_span).
-- **Upfront Success Metrics:**
-  - **Technical Primary Metrics:** High **Recall** ($\ge 90\%$) on the Phishing class to minimize missed attacks, paired with **F1-Score** to control False Positives so legitimate banking/merchant links are not blocked[span_9](start_span)[span_9](end_span)[span_10](start_span)[span_10](end_span).
-  - **Business Metric:** Estimated monthly fraud loss avoided based on detected phishing attempts at $500 per prevented breach[span_11](start_span)[span_11](end_span).
-
-## 2. Dataset & Leak-Free Methodology
-- **Dataset:** PhiUSIIL Phishing URL Dataset (UCI ML Repository, ID 967), licensed under **CC BY 4.0** (235,795 raw URLs).
-- **Anti-Leakage Controls:** Exact URL deduplication before splitting, stratified 80/20 train-test split (`random_state=42`) executed prior to any scaling/fitting, and an automated assertion verifying zero URL overlap between training and testing sets[span_12](start_span)[span_12](end_span).
-
-## 3. Phase 2 Roadmap & Key Risks
-- **Phase 2 Plan:** Compare tuned Random Forest, XGBoost, and LightGBM via 5-fold CV; calibrate decision threshold for banking false-positive tolerance; generate SHAP explanations for False Negatives/Positives; run an obfuscated-URL evasion test; deploy a live Flask URL-scoring demo[span_13](start_span)[span_13](end_span)[span_14](start_span)[span_14](end_span).
-- **Key Risks:** Attackers using free HTTPS certificates and URL shorteners/subdomains (adversarial obfuscation) and temporal drift in newly registered TLDs[span_15](start_span)[span_15](end_span).
+```
